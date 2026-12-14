@@ -60,8 +60,14 @@ h3{font-size:15px;margin:18px 0 8px;color:var(--mu);font-weight:600}
 .row{display:flex;gap:8px;margin-top:16px}
 .row button{flex:1;height:48px;border-radius:12px;border:1px solid var(--bd);background:none;color:var(--tx);font-size:16px}
 .row .pri{background:var(--ac);color:var(--ac2);border-color:var(--ac);font-weight:700}
+.act a.wa{border-color:#25D366}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.top h1{min-width:0}
+.sw{flex:none;width:64px;height:34px;border-radius:17px;border:1px solid var(--bd);background:var(--card);position:relative;padding:0}
+.sw::after{content:"☀️";position:absolute;top:2px;left:2px;width:28px;height:28px;border-radius:50%;background:var(--ac);display:flex;align-items:center;justify-content:center;font-size:15px;transition:left .2s}
+.sw.dk::after{content:"🌙";left:32px}
 .card textarea{width:100%;border-radius:12px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);padding:10px;font-size:14px;font-family:inherit;resize:none}
-.row a{flex:1;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:16px;border:1px solid var(--ac);background:var(--ac);color:var(--ac2);font-weight:700}
+.row a{flex:1;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:16px;border:1px solid #25D366;background:#25D366;color:#fff;font-weight:700}
 .auth{position:fixed;inset:0;background:var(--bg);z-index:30;display:none;overflow:auto;padding:calc(24px + env(safe-area-inset-top,0px)) 18px 24px}
 .auth.on{display:block}
 .auth .box{max-width:420px;margin:0 auto}
@@ -72,11 +78,27 @@ h3{font-size:15px;margin:18px 0 8px;color:var(--mu);font-weight:600}
 .auth .err{color:var(--bad);min-height:22px;font-size:14px;margin:10px 0}
 .auth .pri{width:100%;height:50px;border-radius:12px;border:0;background:var(--ac);color:var(--ac2);font-size:16px;font-weight:700}
 .auth .lk{background:none;border:0;color:var(--mu);margin-top:10px;font-size:14px;text-decoration:underline;padding:6px 0}
+.card .fi{width:100%;height:46px;border-radius:12px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);padding:0 12px;font-size:16px}
+.card label{display:block;font-size:13px;color:var(--mu);margin:10px 0 4px}
+.book{position:fixed;inset:0;background:var(--bg);z-index:40;display:none;overflow:auto;padding:calc(20px + env(safe-area-inset-top,0px)) 16px calc(24px + env(safe-area-inset-bottom,0px))}
+.book.on{display:block}
+.book .box{max-width:480px;margin:0 auto}
+.book h2{margin:8px 0 4px;font-size:22px}
+.book h3{font-size:15px;margin:18px 0 8px;color:var(--mu)}
+.book .mu{color:var(--mu);font-size:14px;margin:4px 0}
+.book .opt{width:100%;display:flex;justify-content:space-between;align-items:center;min-height:48px;padding:0 14px;margin-bottom:8px;border-radius:12px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font-size:16px}
+.book .sel{border-color:var(--ac);background:var(--ac);color:var(--ac2);font-weight:700}
+.book .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.book .hb{height:44px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx);font-size:15px}
+.book input{width:100%;height:48px;border-radius:12px;border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:0 12px;font-size:16px}
+.book .err{color:var(--bad);min-height:22px;font-size:14px;margin:10px 0}
+.book .pri{width:100%;height:50px;border-radius:12px;border:0;background:#25D366;color:#fff;font-size:16px;font-weight:700}
+.book .lk{background:none;border:0;color:var(--mu);font-size:14px;text-decoration:underline;padding:6px 0}
 .hide{display:none}
 </style>
 </head>
 <body>
-<h1 id="ttl">✂️ Agenda de la Barbería</h1>
+<div class="top"><h1 id="ttl">✂️ Agenda de la Barbería</h1><button class="sw" id="tm" aria-label="Cambiar entre modo claro y oscuro"></button></div>
 <div class="tabs">
   <button data-v="ag" class="on">Agenda</button>
   <button data-v="in">Ingresos</button>
@@ -92,6 +114,7 @@ h3{font-size:15px;margin:18px 0 8px;color:var(--mu);font-weight:600}
 <div id="v-in" class="hide"></div>
 <div id="v-aj" class="hide"></div>
 
+<div class="book" id="book"></div>
 <div class="auth" id="auth"></div>
 <div class="modal" id="modal">
   <div class="sheet">
@@ -144,7 +167,7 @@ function waLink(c,t){
   var shop=S.cfg.shop||"la barbería";
   var ds=new Date(cur+"T12:00:00").toLocaleDateString("es",{weekday:"long",day:"numeric",month:"long"});
   var msg="Hola "+c.name+", te recordamos tu cita en "+shop+" el "+ds+" a las "+t+" ("+c.svc+"). ¡Te esperamos!";
-  return '<a class="wa" href="https://wa.me/'+n+'?text='+encodeURIComponent(msg)+'" target="_blank" rel="noopener" aria-label="Recordatorio por WhatsApp">💬</a>';
+  return '<a class="wa" href="https://wa.me/'+n+'?text='+encodeURIComponent(msg)+'" target="_blank" rel="noopener" aria-label="Recordatorio por WhatsApp"><svg viewBox="0 0 24 24" width="24" height="24"><path fill="#25D366" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2z"/><path fill="#fff" d="M8.6 7.3c-.2-.4-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.3.3-1 1-1 2.4s1 2.8 1.2 3c.1.2 2 3.1 4.9 4.3 2.4 1 2.9.8 3.4.7.5 0 1.7-.7 1.9-1.4.2-.7.2-1.2.2-1.4-.1-.1-.3-.2-.6-.3l-1.9-.9c-.3-.1-.5-.1-.6.1l-.9 1.1c-.2.2-.3.2-.6.1-.3-.2-1.2-.4-2.3-1.4-.8-.8-1.4-1.7-1.5-2-.2-.3 0-.4.1-.6l.4-.5c.1-.1.2-.3.3-.4.1-.2 0-.3 0-.5z"/></svg></a>';
 }
 function renderAg(){
   var day=S.days[cur]||{},h="",n=0;
@@ -191,6 +214,7 @@ function renderAj(){
   h+='<div><label>Abre</label><select id="c-s">'+hrs(S.cfg.start)+'</select></div>';
   h+='<div><label>Cierra</label><select id="c-e">'+hrs(S.cfg.end)+'</select></div>';
   h+='<div><label>Cada</label><select id="c-p">'+[15,30,45,60].map(function(m){return '<option value="'+m+'"'+(m===S.cfg.step?' selected':'')+'>'+m+' min</option>'}).join("")+'</select></div></div>';
+  h+='<h3>Reservas de clientes</h3><div class="card"><div style="font-size:13px;color:var(--mu)">Tus clientes eligen servicio y día y te preguntan por WhatsApp qué horario tienes disponible.</div><label>Tu WhatsApp (el que recibe las solicitudes)</label><input class="fi" id="c-w" type="tel" inputmode="numeric" value="'+esc(S.cfg.wa||"")+'" placeholder="Ej. 5512345678"><label>Dirección donde subiste tu app</label><input class="fi" id="c-u" type="url" value="'+esc(S.cfg.url||"")+'" placeholder="https://tubarberia.netlify.app"><div id="lk" style="margin-top:8px"></div><button class="add" id="bk-pv" style="margin-top:8px">Probar vista del cliente</button></div>';
   h+='<h3>Cuenta</h3><div class="card"><div class="kv"><span>Usuario</span><span>'+esc(A?A.user:"")+'</span></div><div class="kv"><span>Correo</span><span>'+esc(A?A.email:"")+'</span></div><button class="add" id="out" style="margin-top:8px">Cerrar sesión</button></div>';
   h+='<h3>WhatsApp</h3><div class="card cfg"><div><label>Nombre de la barbería</label><input id="c-n" value="'+esc(S.cfg.shop||"")+'" placeholder="Mi Barbería"></div><div style="max-width:110px"><label>Código país</label><input id="c-c" type="tel" inputmode="numeric" value="'+esc(S.cfg.cc||"")+'" placeholder="52"></div></div>';
   h+='<h3>Servicios y precios</h3><div id="sv">';
@@ -198,7 +222,7 @@ function renderAj(){
     h+='<div class="srow"><input class="sn" data-i="'+i+'" value="'+esc(s.n)+'" placeholder="Servicio"><input class="sp" data-i="'+i+'" type="number" inputmode="decimal" min="0" step="any" value="'+esc(s.p)+'" placeholder="Precio"><button data-d="'+i+'" aria-label="Quitar">✕</button></div>';
   });
   h+='</div><button class="add" id="addsv">+ Agregar servicio</button>';
-  $("v-aj").innerHTML=h;
+  $("v-aj").innerHTML=h;updLink();
 }
 function hrs(sel){var o="";for(var i=0;i<=24;i++)o+='<option value="'+i+'"'+(i===sel?' selected':'')+'>'+pad(i)+':00</option>';return o}
 function show(v){
@@ -251,17 +275,19 @@ $("v-aj").addEventListener("change",function(e){
   if(t.id==="c-s")S.cfg.start=+t.value;
   else if(t.id==="c-e")S.cfg.end=+t.value;
   else if(t.id==="c-p")S.cfg.step=+t.value;
-  if(S.cfg.end<=S.cfg.start){S.cfg.end=Math.min(24,S.cfg.start+1);renderAj()}
+  if(S.cfg.end<=S.cfg.start){S.cfg.end=Math.min(24,S.cfg.start+1);renderAj()}updLink();
   save();
 });
 $("v-aj").addEventListener("input",function(e){
-  var t=e.target,i=t.dataset.i;if(t.id==="c-n"){S.cfg.shop=t.value;save();return}if(t.id==="c-c"){S.cfg.cc=t.value;save();return}if(i===undefined)return;
+  var t=e.target,i=t.dataset.i;if(t.id==="c-n"){S.cfg.shop=t.value;save();return}if(t.id==="c-c"){S.cfg.cc=t.value;save();updLink();return}if(t.id==="c-w"){S.cfg.wa=t.value;save();updLink();return}if(t.id==="c-u"){S.cfg.url=t.value;save();updLink();return}if(i===undefined)return;
   if(t.classList.contains("sn"))S.cfg.services[i].n=t.value;
-  else S.cfg.services[i].p=Number(t.value)||0;
+  else S.cfg.services[i].p=Number(t.value)||0;updLink();
   save();
 });
 $("v-aj").addEventListener("click",function(e){
   var b=e.target.closest("button");if(!b)return;
+  if(b.id==="bk-pv"){openBook(reservaCfg(),true);return}
+  if(b.id==="lk-cp"){copyTx($("lk-tx"),b,"Copiar enlace");return}
   if(b.id==="out"){logout();return}
   if(b.id==="addsv"){S.cfg.services.push({n:"",p:0});save();renderAj()}
   else if(b.dataset.d!==undefined){S.cfg.services.splice(+b.dataset.d,1);save();renderAj()}
@@ -340,8 +366,79 @@ $("auth").addEventListener("click",function(e){
     location.reload();
   }
 });
+function curDark(){var t=document.documentElement.dataset.theme;if(t)return t==="dark";return !!(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)}
+function paintSw(){$("tm").classList.toggle("dk",curDark())}
+var th=null;try{th=localStorage.getItem("barberia-tema")}catch(e){}
+if(th)document.documentElement.dataset.theme=th;
+$("tm").onclick=function(){var n=curDark()?"light":"dark";document.documentElement.dataset.theme=n;try{localStorage.setItem("barberia-tema",n)}catch(e){}paintSw()};
+paintSw();
+function waNum(x){var n=String(x||"").replace(/\D/g,"").replace(/^0+/,"");var cc=String(S.cfg.cc||"").replace(/\D/g,"");if(cc&&n&&n.length<=10&&n.indexOf(cc)!==0)n=cc+n;return n}
+function reservaCfg(){var c=S.cfg;return {b:(A&&A.biz)||c.shop||"",w:waNum(c.wa),s:c.services.filter(function(s){return s.n}).map(function(s){return {n:s.n,p:s.p}}),h:[c.start,c.end,c.step]}}
+function updLink(){
+  var el=$("lk");if(!el)return;
+  var u=String(S.cfg.url||"").trim();
+  if(!u){el.innerHTML='<div style="font-size:13px;color:var(--mu)">Escribe arriba la dirección donde subiste tu app para generar el enlace de tus clientes.</div>';return}
+  var b;try{b=btoa(unescape(encodeURIComponent(JSON.stringify(reservaCfg()))))}catch(e){return}
+  var lk=u.split("?")[0].split("#")[0]+"?r="+encodeURIComponent(b);
+  el.innerHTML='<textarea id="lk-tx" readonly rows="4">'+esc(lk)+'</textarea><button class="add" id="lk-cp" style="margin-top:8px">Copiar enlace</button>';
+}
+function copyTx(ta,b,lab){
+  try{
+    ta.focus();ta.select();ta.setSelectionRange(0,99999);
+    var done=function(){b.textContent="¡Copiado!";setTimeout(function(){b.textContent=lab},1500)};
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(ta.value).then(done,function(){try{if(document.execCommand("copy"))done()}catch(x){}})}
+    else if(document.execCommand("copy"))done();
+  }catch(x){}
+}
+var BK=null,RQ=null;
+function bookSlots(c,date){
+  var a=[],m=c.h[0]*60,now=new Date(),nowm=now.getHours()*60+now.getMinutes();
+  while(m<c.h[1]*60){if(!(date===iso(now)&&m<=nowm))a.push(fmt(m));m+=c.h[2]}
+  return a;
+}
+function drawBook(){
+  var c=BK.c,st=$("book").scrollTop,h='<div class="box">';
+  if(BK.pv)h+='<button class="lk" id="bk-back">← Volver a mi agenda</button>';
+  h+='<h2>✂️ '+esc(c.b||"Reserva tu cita")+'</h2><p class="mu">Elige tu servicio y el día. Por WhatsApp te decimos qué horarios hay disponibles.</p><h3>1. Servicio</h3>';
+  c.s.forEach(function(s,i){h+='<button class="opt'+(BK.svc===i?' sel':'')+'" data-bs="'+i+'"><span>'+esc(s.n)+'</span><b>'+money(s.p)+'</b></button>'});
+  h+='<h3>2. Día</h3><input type="date" id="bk-d" min="'+iso(new Date())+'" value="'+esc(BK.date)+'">';
+  if(BK.date){
+    var sl=bookSlots(c,BK.date);
+    h+='<h3>3. Hora preferida (opcional)</h3>';
+    if(!sl.length)h+='<p class="mu">No hay horarios este día. Prueba otra fecha.</p>';
+    h+='<div class="grid">';
+    sl.forEach(function(t){h+='<button class="hb'+(BK.time===t?' sel':'')+'" data-bt="'+t+'">'+t+'</button>'});
+    h+='</div>';
+  }
+  h+='<h3>4. Tu nombre</h3><input id="bk-n" value="'+esc(BK.name)+'" placeholder="Tu nombre" autocomplete="off"><div class="err" id="bk-m"></div><button class="pri" id="bk-go">Enviar solicitud por WhatsApp</button><p class="mu">La cita no queda confirmada hasta que la barbería te responda.</p></div>';
+  $("book").innerHTML=h;$("book").scrollTop=st;
+}
+function openBook(c,pv){BK={c:c,pv:pv,svc:-1,date:"",time:"",name:""};$("book").classList.add("on");drawBook()}
+function sendBook(){
+  var c=BK.c;function err(t){$("bk-m").textContent=t}
+  if(BK.svc<0)return err("Elige un servicio.");
+  if(!BK.date)return err("Elige el día.");
+  
+  BK.name=($("bk-n").value||"").trim();
+  if(!BK.name)return err("Escribe tu nombre.");
+  if(!c.w)return err("La barbería aún no configuró su WhatsApp.");
+  var s=c.s[BK.svc],ds=new Date(BK.date+"T12:00:00").toLocaleDateString("es",{weekday:"long",day:"numeric",month:"long"});
+  var msg="Hola, soy "+BK.name+". Quiero reservar "+s.n+" ("+money(s.p)+") el "+ds+". "+(BK.time?"Me gustaría a las "+BK.time+". ¿Está disponible? Si no, ¿qué horario tienes disponible ese día?":"¿Qué horario tienes disponible ese día?");
+  var a=document.createElement("a");a.href="https://wa.me/"+c.w+"?text="+encodeURIComponent(msg);a.target="_blank";a.rel="noopener";
+  document.body.appendChild(a);a.click();a.remove();
+}
+$("book").addEventListener("click",function(e){
+  var b=e.target.closest("button");if(!b||!BK)return;
+  if(b.dataset.bs!==undefined){BK.svc=+b.dataset.bs;drawBook()}
+  else if(b.dataset.bt){BK.time=(BK.time===b.dataset.bt?"":b.dataset.bt);drawBook()}
+  else if(b.id==="bk-back"){$("book").classList.remove("on");BK=null}
+  else if(b.id==="bk-go"){sendBook()}
+});
+$("book").addEventListener("change",function(e){if(e.target.id==="bk-d"&&BK){BK.date=e.target.value;BK.time="";drawBook()}});
+$("book").addEventListener("input",function(e){if(e.target.id==="bk-n"&&BK)BK.name=e.target.value});
 setDay(iso(new Date()));
-authView();
+try{var rp=new URLSearchParams(location.search).get("r");if(rp)RQ=JSON.parse(decodeURIComponent(escape(atob(rp))))}catch(e){RQ=null}
+if(RQ&&RQ.s){openBook(RQ,false)}else{authView()}
 </script>
 </body>
 </html>
